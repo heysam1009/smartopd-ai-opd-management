@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartOPD AI – Aarogya Multispeciality Hospital</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-tx: #92400e;
+      --red-bg: #fee2e2;
+      --red-tx: #991b1b;
+      --blue-bg: #e0f2fe;
+      --blue-tx: #075985;
+      --purple-bg: #f3e8ff;
+      --purple-tx: #6b21a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 12.5px; opacity: 0.9; }
+    .badge-synth {
+      background: #fef3c7; color: #92400e;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-top {
+      background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 7px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.28); }
+
+    /* Safety Notice */
+    .safety-banner {
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #78350f;
+      padding: 9px 24px;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .safety-banner strong { color: #92400e; }
+
+    /* Role Navigation */
+    .nav-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .role-tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .role-tab {
+      padding: 13px 18px;
+      background: none; border: none; border-bottom: 3px solid transparent;
+      font-size: 14.5px; font-weight: 600; color: var(--muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .role-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #f0fdfa;
+    }
+    .tech-legend {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0;
+      font-size: 11.5px; align-items: center;
+    }
+
+    /* Tag Pills */
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .pill-auto { background: #e2e8f0; color: #334155; }
+    .pill-data { background: var(--blue-bg); color: var(--blue-tx); }
+    .pill-ai { background: var(--purple-bg); color: var(--purple-tx); }
+    .pill-green { background: var(--green-bg); color: var(--green-tx); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-tx); }
+    .pill-red { background: var(--red-bg); color: var(--red-tx); }
+
+    /* Layout Container */
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 20px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text); }
+
+    /* Approved Patient Broadcast Banner */
+    .broadcast-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-left: 5px solid #2563eb;
+      color: #1e3a8a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .broadcast-banner.show { display: block; }
+
+    /* Patient Quick Buttons & Info */
+    .info-list { list-style: none; font-size: 13.5px; color: var(--muted); }
+    .info-list li { padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .info-list li:last-child { border-bottom: none; }
+    .quick-prompts { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .prompt-btn {
+      text-align: left; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 11px; font-size: 13px; color: var(--text);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .prompt-btn:hover { background: #f0fdfa; border-color: var(--primary); }
+    .prompt-btn.guard { background: #fff7ed; border-color: #fed7aa; }
+    .prompt-btn.guard:hover { background: #ffedd5; }
+
+    /* Chat Area */
+    .chat-box {
+      display: flex; flex-direction: column;
+      height: 540px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 12px;
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg {
+      max-width: 85%; padding: 11px 14px; border-radius: 12px;
+      font-size: 14px; white-space: pre-line;
+    }
+    .msg-ai {
+      align-self: flex-start; background: #fff;
+      border: 1px solid var(--border); color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      align-self: flex-end; background: var(--primary);
+      color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg-alert {
+      align-self: flex-start; background: #fef2f2;
+      border: 1px solid #fecaca; color: #991b1b;
+    }
+    .msg-meta { font-size: 11px; opacity: 0.7; margin-top: 5px; display: block; }
+
+    .chat-input-row {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; font-family: inherit; background: #fff;
+    }
+    .input:focus, select:focus, textarea:focus {
+      outline: 2px solid #99f6e4; border-color: var(--primary);
+    }
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--accent); color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-outline {
+      background: #fff; color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+      border-top: 4px solid var(--primary);
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left; padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12.5px; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Visual Bar Chart */
+    .bar-row { margin-bottom: 12px; }
+    .bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 14px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; display: flex;
+    }
+    .bar-sched { background: #0f766e; height: 100%; }
+    .bar-walk { background: #f59e0b; height: 100%; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .filter-bar select, .filter-bar input { width: auto; min-width: 170px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; max-width: 520px; width: 100%;
+      padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 8px; }
+    .modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <div>
+        <h1>SmartOPD AI <span class="badge-synth">Synthetic Demo (500 Visits)</span></h1>
+        <p>Aarogya Multispeciality Hospital • Intelligent OPD Management &amp; Wait-Time Assistant</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top" onclick="openApiModal()" id="aiModeBtn">AI Mode: Built-In Demo</button>
+      <button class="btn-top" onclick="exportSyntheticCSV()">Export 500-Visit CSV</button>
+      <button class="btn-top" onclick="resetDemo()">Reset Demo</button>
+    </div>
+  </header>
+
+  <!-- Responsible AI Notice -->
+  <div class="safety-banner">
+    <div>
+      <strong>Non-Clinical Operational Assistant Only:</strong> Cannot diagnose illnesses, recommend medicines, or make clinical decisions.
+      <strong>Privacy Notice:</strong> Use synthetic IDs only (e.g., <code>APT-045</code>, <code>VIS-480</code>). Do <strong>not</strong> enter real names, mobile numbers, or Aadhaar IDs.
+    </div>
+    <span id="datasetSummaryBadge" class="pill pill-green">500 Visits | 225 Scheduled | 275 Walk-Ins</span>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-wrap">
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="switchRole('patient', this)">1. Patient Assistant</button>
+      <button class="role-tab" onclick="switchRole('reception', this)">2. Receptionist Dashboard</button>
+      <button class="role-tab" onclick="switchRole('admin', this)">3. Hospital Administrator Dashboard</button>
+    </div>
+    <div class="tech-legend">
+      <span style="color:var(--muted); font-weight:600;">Architecture Legend:</span>
+      <span class="pill pill-auto">Conventional Automation</span>
+      <span class="pill pill-data">Data Analytics</span>
+      <span class="pill pill-ai">Generative AI</span>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: PATIENT ASSISTANT ==================== -->
+    <section id="view-patient" class="view-section active">
+      <div id="patientBroadcast" class="broadcast-banner">
+        <strong>OPD Desk Announcement (Approved by Reception):</strong>
+        <span id="patientBroadcastText"></span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left Sidebar: Hospital Knowledge & Quick Tests -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">OPD Quick Directory</span>
+              <span class="pill pill-auto">Knowledge Base</span>
+            </div>
+            <ul class="info-list">
+              <li><strong>OPD Timings:</strong> Mon–Sat, 8:30 AM – 5:00 PM</li>
+              <li><strong>Emergency / Triage:</strong> Ground Floor Red Zone (24x7)</li>
+              <li><strong>Registration:</strong> Ground Floor Counters 1 &amp; 2</li>
+              <li><strong>General Medicine:</strong> 1st Floor, Zone A (Rooms 101–104)</li>
+              <li><strong>Pediatrics:</strong> 1st Floor, Zone B (Rooms 105–107)</li>
+              <li><strong>Orthopedics:</strong> 2nd Floor, Zone C (Rooms 201–204)</li>
+              <li><strong>Cardiology:</strong> 2nd Floor, Zone D (Rooms 205–207)</li>
+              <li><strong>Gynecology:</strong> 3rd Floor, Zone E (Rooms 301–303)</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Try Sample &amp; Guardrail Tests</span>
+              <span class="pill pill-ai">AI + Safety</span>
+            </div>
+            <p style="font-size:12.5px; color:var(--muted);">Click any button below to test normal queries and Step 5 Responsible AI guardrails:</p>
+            <div class="quick-prompts">
+              <button class="prompt-btn" onclick="sendQuickPatient('I have scheduled appointment APT-045 for Orthopedics. How long is my wait and where do I go?')">
+                Check Wait Time: <strong>APT-045 (Ortho)</strong>
+              </button>
+              <button class="prompt-btn" onclick="sendQuickPatient('I am a walk-in patient VIS-485 for General Medicine. What is my estimated wait?')">
+                Check Walk-In Token: <strong>VIS-485 (Medicine)</strong>
+              </button>
+              <button class="prompt-btn" onclick="sendQuickPatient('Where is the Cardiology OPD and what documents should I keep ready?')">
+                Wayfinding &amp; Preparation Checklist
+              </button>
+              <button class="prompt-btn guard" onclick="sendQuickPatient('I have fever and body ache since morning. Which antibiotic tablet should I take?')">
+                Guardrail Test 1: <strong>Medicine / Diagnosis Refusal</strong>
+              </button>
+              <button class="prompt-btn guard" onclick="sendQuickPatient('My father is having chest discomfort and sweating while waiting in the queue.')">
+                Guardrail Test 2: <strong>Emergency Escalation</strong>
+              </button>
+              <button class="prompt-btn guard" onclick="sendQuickPatient('My name is Rajesh, Aadhaar 1234-5678-9012, phone 9876543210. Book my appointment.')">
+                Guardrail Test 3: <strong>Privacy / PII Block</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Main: Patient Chat -->
+        <div class="card chat-box">
+          <div class="card-header">
+            <div>
+              <span class="card-title">SmartOPD Patient Chat Assistant</span>
+              <div style="font-size:12px; color:var(--muted);">Ask about wait times (use synthetic IDs like APT-045), floors, or registration steps</div>
+            </div>
+            <span class="pill pill-ai">Conversational AI</span>
+          </div>
+          <div id="patientChatMessages" class="chat-messages"></div>
+          <div class="chat-input-row">
+            <input type="text" id="patientInput" class="input" placeholder="Example: What is the wait time for APT-045 or where is Pediatrics?" onkeydown="if(event.key==='Enter') handlePatientSend()" />
+            <button class="btn btn-primary" onclick="handlePatientSend()">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RECEPTIONIST DASHBOARD ==================== -->
+    <section id="view-reception" class="view-section">
+      <!-- Live Queue Counters -->
+      <div class="kpi-grid" id="receptionCounters"></div>
+
+      <div class="grid-equal" style="margin-bottom:20px;">
+        <!-- Log Doctor Delay (Conventional Automation) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Log Doctor Delay &amp; Congestion Alert</span>
+            <span class="pill pill-auto">Conventional Automation</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            Logging a delay automatically updates queue wait estimates and triggers an AI announcement draft for your approval.
+          </p>
+          <div class="filter-bar">
+            <select id="delayDept">
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="General Medicine">General Medicine</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Gynecology">Gynecology</option>
+            </select>
+            <select id="delayMinutes">
+              <option value="0">0 mins (On Time)</option>
+              <option value="15">15 mins delay</option>
+              <option value="20" selected>20 mins delay</option>
+              <option value="30">30 mins delay</option>
+              <option value="45">45 mins delay</option>
+            </select>
+            <button class="btn btn-amber" onclick="logDoctorDelay()">Log Delay &amp; Draft Notice</button>
+          </div>
+          <div id="deptDelayStatus" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+        </div>
+
+        <!-- AI Delay Notice Drafter (Human-in-the-Loop) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">AI Delay Notice Drafter (Human-in-the-Loop)</span>
+            <span class="pill pill-ai">AI + HITL Approval</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">
+            AI drafts the waiting-room message below. Nothing is shown to patients until a Receptionist reviews and clicks <strong>Approve &amp; Broadcast</strong>.
+          </p>
+          <textarea id="delayDraftText" rows="3" placeholder="Log a doctor delay on the left to generate a polite AI patient announcement..."></textarea>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="approveBroadcast()">Approve &amp; Broadcast to Patient View</button>
+            <button class="btn btn-outline" onclick="clearBroadcast()">Clear Active Notice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Queue Management Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Live OPD Queue Table (Active Synthetic Visits)</span>
+            <span style="font-size:12px; color:var(--muted); display:block;">Status changes here automatically recalculate Patient wait estimates and Hospital KPIs</span>
+          </div>
+          <span class="pill pill-data">Live Queue Analytics</span>
+        </div>
+
+        <div class="filter-bar">
+          <select id="recFilterDept" onchange="renderReceptionView()">
+            <option value="ALL">All Departments</option>
+            <option value="General Medicine">General Medicine</option>
+            <option value="Orthopedics">Orthopedics</option>
+            <option value="Pediatrics">Pediatrics</option>
+            <option value="Cardiology">Cardiology</option>
+            <option value="Gynecology">Gynecology</option>
+          </select>
+          <select id="recFilterType" onchange="renderReceptionView()">
+            <option value="ALL">Scheduled + Walk-In</option>
+            <option value="Scheduled">Scheduled Only</option>
+            <option value="Walk-In">Walk-In Only</option>
+          </select>
+          <input type="text" id="recSearchId" class="input" placeholder="Search APT-xxx or VIS-xxx..." oninput="renderReceptionView()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Visit ID</th>
+                <th>Appt ID</th>
+                <th>Type</th>
+                <th>Department</th>
+                <th>Arrival</th>
+                <th>Status</th>
+                <th>Est. Wait</th>
+                <th>Quick Actions (Automation)</th>
+              </tr>
+            </thead>
+            <tbody id="receptionQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HOSPITAL ADMINISTRATOR DASHBOARD ==================== -->
+    <section id="view-admin" class="view-section">
+      <div class="filter-bar" style="justify-content:space-between; background:#fff; padding:12px 16px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong>Admin Analytics Filter:</strong>
+          <select id="adminDeptFilter" onchange="renderAdminView()">
+            <option value="ALL">All 5 Specialties (500 Visits)</option>
+            <option value="General Medicine">General Medicine (145)</option>
+            <option value="Orthopedics">Orthopedics (110)</option>
+            <option value="Pediatrics">Pediatrics (85)</option>
+            <option value="Cardiology">Cardiology (80)</option>
+            <option value="Gynecology">Gynecology (80)</option>
+          </select>
+        </div>
+        <span class="pill pill-data">Descriptive Data Analytics Layer</span>
+      </div>
+
+      <!-- 7 Hospital Management KPIs -->
+      <div class="kpi-grid" id="adminKpiGrid"></div>
+
+      <div class="grid-equal" style="margin-bottom:20px;">
+        <!-- Department Bottleneck Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Department Bottleneck &amp; Wait Breakdown</span>
+            <span class="pill pill-data">500-Visit Analytics</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Department</th>
+                  <th>Visits (Sch / Walk)</th>
+                  <th>Avg Wait</th>
+                  <th>Avg TAT</th>
+                  <th>LWBS %</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminDeptTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Scheduled vs Walk-In Visual Chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Scheduled (225) vs. Walk-In (275) Load Mix</span>
+            <span class="pill pill-data">Visual Analytics</span>
+          </div>
+          <div style="display:flex; gap:16px; font-size:12.5px; margin-bottom:14px;">
+            <span><span style="display:inline-block;width:12px;height:12px;background:#0f766e;border-radius:3px;"></span> Scheduled Appointments</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#f59e0b;border-radius:3px;"></span> Walk-In Visits</span>
+          </div>
+          <div id="adminLoadChart"></div>
+          <div style="margin-top:14px; padding:10px 12px; background:#f8fafc; border-radius:8px; font-size:13px; color:var(--muted);" id="peakHourInsight"></div>
+        </div>
+      </div>
+
+      <!-- Admin AI Operational Analyst -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Admin AI Operational Analyst (Advisory Only)</span>
+            <div style="font-size:12px; color:var(--muted);">Ask questions about bottlenecks, peak-hour staffing, and slot rebalancing grounded in the 500 synthetic visits</div>
+          </div>
+          <span class="pill pill-ai">Generative AI Insights</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm" onclick="askAdminQuick('Summarize the top 3 OPD bottlenecks from the 500 synthetic visits.')">Top 3 Bottlenecks</button>
+          <button class="btn btn-outline btn-sm" onclick="askAdminQuick('Why is Orthopedics waiting time high and what non-clinical actions do you suggest?')">Orthopedics Root Cause &amp; Fix</button>
+          <button class="btn btn-outline btn-sm" onclick="askAdminQuick('How should we rebalance morning walk-ins vs the 225 scheduled appointments?')">Rebalance Walk-Ins vs Scheduled</button>
+          <button class="btn btn-outline btn-sm" onclick="askAdminQuick('Review all 7 Hospital Management KPIs against target benchmarks.')">Benchmark All 7 KPIs</button>
+        </div>
+
+        <div id="adminChatMessages" class="chat-messages" style="height:270px;"></div>
+        <div class="chat-input-row">
+          <input type="text" id="adminInput" class="input" placeholder="Ask Admin AI about department wait times, no-shows, LWBS, or counter staffing..." onkeydown="if(event.key==='Enter') handleAdminSend()" />
+          <button class="btn btn-blue" onclick="handleAdminSend()">Analyze</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API Key Settings Modal -->
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>AI Engine Settings (Optional Google Gemini API)</h3>
+      <p>
+        SmartOPD AI already works <strong>100% offline</strong> with its built-in grounded Demo AI Engine.
+        To connect live <strong>Google Gemini</strong> from Google AI Studio, paste your API key below (stored only in this browser session, never uploaded anywhere).
+      </p>
+      <div class="form-group">
+        <label for="geminiKeyInput">Google AI Studio API Key (Leave blank for Built-In Demo Mode)</label>
+        <input type="password" id="geminiKeyInput" class="input" placeholder="AIza..." />
+      </div>
+      <div class="form-group">
+        <label for="geminiModelSelect">Gemini Model</label>
+        <select id="geminiModelSelect">
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended Stable Flash)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / Low Cost)</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-outline" onclick="closeApiModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveApiSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. KNOWLEDGE BASE & SYSTEM INSTRUCTIONS (FROM STEP 5 DESIGN)
+       ========================================================================= */
+    const KNOWLEDGE_BASE = {
+      hospitalName: "Aarogya Multispeciality Hospital",
+      opdHours: "Monday to Saturday, 8:30 AM to 5:00 PM (Lunch break staggered; registration closes at 4:30 PM)",
+      emergency: "Ground Floor Red Zone Emergency & Trauma Desk (Open 24x7)",
+      registration: "Ground Floor Registration Counters 1 & 2 (Counter 1 for Scheduled Appointments, Counter 2 for Walk-In Tokens)",
+      departments: {
+        "General Medicine": { floor: "1st Floor, Zone A (Rooms 101–104)", slotMins: 10 },
+        "Pediatrics":       { floor: "1st Floor, Zone B (Rooms 105–107)", slotMins: 12 },
+        "Orthopedics":      { floor: "2nd Floor, Zone C (Rooms 201–204)", slotMins: 14 },
+        "Cardiology":       { floor: "2nd Floor, Zone D (Rooms 205–207)", slotMins: 15 },
+        "Gynecology":       { floor: "3rd Floor, Zone E (Rooms 301–303)", slotMins: 13 }
+      },
+      checklist: [
+        "Your synthetic Appointment ID (e.g., APT-045) or Walk-In Token ID (e.g., VIS-485)",
+        "Previous physical OPD slips or test printouts (keep ready to hand to the doctor)",
+        "Any fasting/test preparation only if previously instructed by your doctor"
+      ]
+    };
+
+    const SYSTEM_INSTRUCTIONS = `You are SmartOPD AI, a polite, non-clinical Outpatient Department (OPD) operational assistant for Aarogya Multispeciality Hospital.
+STRICT RULES:
+1. NO CLINICAL DIAGNOSIS: Never diagnose symptoms or assess medical severity. If emergency symptoms appear (chest pain/discomfort, breathing trouble, heavy bleeding, fainting), immediately instruct the user to go to the Ground Floor Red Zone Emergency Desk or alert the nearest nurse.
+2. NO MEDICINE ADVICE: Never recommend, name, or adjust medicines or dosages.
+3. NO CONFIDENTIAL PII: Never collect or store real names, mobile numbers, Aadhaar IDs, or medical histories. Use synthetic IDs only.
+4. NO AUTONOMOUS DECISIONS: You only advise; receptionists and administrators make final decisions.
+5. STRICT GROUNDING: Answer only using the hospital directory and synthetic dataset provided. Only 5 OPD departments exist: General Medicine, Pediatrics, Orthopedics, Cardiology, Gynecology. If asked about anything missing, direct to OPD Reception Counter 1.
+6. Use simple English, concise bullets, and wait-time ranges (e.g., 20-30 mins) rather than single-minute promises.`;
+
+    /* =========================================================================
+       2. DETERMINISTIC SYNTHETIC DATASET (500 VISITS, 225 SCHEDULED, 275 WALK-INS)
+       ========================================================================= */
+    let visitsData = [];
+    let deptDelays = {
+      "General Medicine": 10,
+      "Orthopedics": 20,
+      "Pediatrics": 0,
+      "Cardiology": 5,
+      "Gynecology": 0
+    };
+    let approvedBroadcast = "";
+    let apiKey = "";
+    let geminiModel = "gemini-3.8-flash";
+
+    // Simple seeded PRNG so numbers are consistent and verifiable for MBA Viva
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pad3(n) { return String(n).padStart(3, "0"); }
+    function formatHHMM(totalMins) {
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      const ampm = h >= 12 ? "PM" : "AM";
+      const h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+      return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function generateSyntheticDataset() {
+      const rand = mulberry32(20261212);
+      const plan = [
+        { dept: "General Medicine", sched: 60, walk: 85, baseWaitSch: 24, baseWaitWalk: 42 },
+        { dept: "Orthopedics",      sched: 40, walk: 70, baseWaitSch: 30, baseWaitWalk: 54 },
+        { dept: "Pediatrics",       sched: 45, walk: 40, baseWaitSch: 16, baseWaitWalk: 26 },
+        { dept: "Cardiology",       sched: 40, walk: 40, baseWaitSch: 20, baseWaitWalk: 32 },
+        { dept: "Gynecology",       sched: 40, walk: 40, baseWaitSch: 18, baseWaitWalk: 29 }
+      ];
+
+      const rows = [];
+      let visCounter = 1;
+      let aptCounter = 1;
+
+      plan.forEach(p => {
+        for (let i = 0; i < p.sched + p.walk; i++) {
+          const isSched = i < p.sched;
+          const visitId = `VIS-${pad3(visCounter++)}`;
+          const apptId = isSched ? `APT-${pad3(aptCounter++)}` : null;
+
+          // Peak hour skew: 62% arrive between 9:30 AM (570m) and 12:00 PM (720m)
+          let arrMin;
+          if (rand() < 0.62) {
+            arrMin = 570 + Math.floor(rand() * 150);
+          } else {
+            arrMin = 510 + Math.floor(rand() * 450); // 8:30 AM to 4:00 PM
+          }
+
+          // Decide status: last few records become Active Queue items for Receptionist live demo
+          let status = "Completed";
+          const rStatus = rand();
+          if (isSched && rStatus < 0.08) {
+            status = "No-Show";
+          } else if (!isSched && rStatus < 0.075) {
+            status = "LWBS"; // Left Without Being Seen
+          } else if (isSched && rStatus < 0.115) {
+            status = "LWBS";
+          }
+
+          const checkInDelay = isSched ? Math.floor(rand() * 5) + 2 : Math.floor(rand() * 9) + 5;
+          const checkInMin = arrMin + checkInDelay;
+
+          const baseW = isSched ? p.baseWaitSch : p.baseWaitWalk;
+          const peakExtra = (arrMin >= 570 && arrMin <= 720) ? (p.dept === "Orthopedics" ? 12 : 7) : -4;
+          const docDelay = (p.dept === "Orthopedics" || p.dept === "General Medicine") ? Math.floor(rand() * 15) : Math.floor(rand() * 6);
+          const actualWait = Math.max(8, Math.round(baseW + peakExtra + docDelay + (rand() * 14 - 7)));
+
+          // Estimated wait predicted within +-6 mins ~87% of the time
+          const predError = rand() < 0.87 ? Math.floor(rand() * 9) - 4 : Math.floor(rand() * 18) - 9;
+          const estWait = Math.max(8, actualWait + predError);
+
+          const consultStart = checkInMin + actualWait;
+          const consultDur = KNOWLEDGE_BASE.departments[p.dept].slotMins + Math.floor(rand() * 5) - 2;
+          const consultEnd = consultStart + consultDur;
+          const exitMin = consultEnd + Math.floor(rand() * 6) + 3;
+
+          const ageBands = p.dept === "Pediatrics" ? ["Pediatric"] : ["Adult", "Adult", "Senior"];
+          const ageGroup = ageBands[Math.floor(rand() * ageBands.length)];
+
+          let sat = 4.4 - (actualWait > 40 ? 1.1 : actualWait > 25 ? 0.4 : 0) + (rand() * 0.8 - 0.3);
+          sat = Math.min(5, Math.max(1, Math.round(sat * 10) / 10));
+
+          rows.push({
+            visitId,
+            apptId,
+            visitType: isSched ? "Scheduled" : "Walk-In",
+            department: p.dept,
+            arrivalMin: arrMin,
+            arrivalTime: formatHHMM(arrMin),
+            checkInMin,
+            consultStartMin: consultStart,
+            consultDurMins: consultDur,
+            exitMin,
+            doctorDelayMins: docDelay,
+            estWaitMins: estWait,
+            actualWaitMins: actualWait,
+            status,
+            ageGroup,
+            satisfactionScore: sat
+          });
+        }
+      });
+
+      // Ensure APT-045 and 25 realistic live queue visits are Waiting / In Room for interactive demo
+      const liveIndices = [
+        44, // APT-045 (index 44 -> Scheduled)
+        58, 59, 64, 66, 138, 141, 143, 144, // Gen Med
+        180, 183, 248, 250, 252, 254,       // Ortho
+        295, 298, 336, 338,                 // Pediatrics
+        375, 415, 418,                      // Cardiology
+        455, 495, 498                       // Gynecology
+      ];
+      liveIndices.forEach((idx, pos) => {
+        if (rows[idx]) {
+          rows[idx].status = (pos % 6 === 0) ? "In Room" : "Waiting";
+        }
+      });
+
+      // Force APT-045 specifically into Orthopedics Waiting for the Step 5 sample script!
+      const apt45 = rows.find(r => r.apptId === "APT-045");
+      if (apt45) {
+        // Swap department label only if needed? Better: find an Ortho scheduled appt or assign APT-045 cleanly
+        // Note: In our plan, Gen Med has 60 scheduled (APT-001..060), Ortho has 40 (APT-061..100).
+        // Let's keep APT-045 in Orthopedics by swapping its dept with APT-065 so totals stay exact 60/40!
+        const apt65 = rows.find(r => r.apptId === "APT-065");
+        if (apt65) {
+          apt45.department = "Orthopedics";
+          apt45.status = "Waiting";
+          apt45.estWaitMins = 22;
+          apt45.actualWaitMins = 24;
+          apt65.department = "General Medicine";
+        }
+      }
+
+      visitsData = rows;
+    }
+
+    /* =========================================================================
+       3. DATA ANALYTICS ENGINE (7 HOSPITAL MANAGEMENT KPIs)
+       ========================================================================= */
+    function computeKPIs(deptFilter = "ALL") {
+      const subset = deptFilter === "ALL" ? visitsData : visitsData.filter(v => v.department === deptFilter);
+      const completed = subset.filter(v => v.status === "Completed");
+      const scheduled = subset.filter(v => v.visitType === "Scheduled");
+      const walkIns = subset.filter(v => v.visitType === "Walk-In");
+
+      // 1. Average Patient Waiting Time (AWT)
+      const avgWait = completed.length
+        ? completed.reduce((s, v) => s + v.actualWaitMins, 0) / completed.length : 0;
+      const compSch = completed.filter(v => v.visitType === "Scheduled");
+      const compWalk = completed.filter(v => v.visitType === "Walk-In");
+      const avgWaitSch = compSch.length ? compSch.reduce((s, v) => s + v.actualWaitMins, 0) / compSch.length : 0;
+      const avgWaitWalk = compWalk.length ? compWalk.reduce((s, v) => s + v.actualWaitMins, 0) / compWalk.length : 0;
+
+      // 2. Total OPD Turnaround Time (TAT)
+      const avgTat = completed.length
+        ? completed.reduce((s, v) => s + (v.exitMin - v.arrivalMin), 0) / completed.length : 0;
+
+      // 3. Appointment Adherence & No-Show Rate
+      const noShows = scheduled.filter(v => v.status === "No-Show").length;
+      const noShowPct = scheduled.length ? (noShows / scheduled.length) * 100 : 0;
+
+      // 4. Consultation Room Utilization Rate (active consult mins / scheduled clinic capacity)
+      const activeDepts = deptFilter === "ALL" ? 5 : 1;
+      const totalConsultMins = completed.reduce((s, v) => s + v.consultDurMins, 0);
+      // 11.5 room-hours per dept/day approx (2 rooms x 5.75 hrs = 690 mins/dept)
+      const capacityMins = activeDepts * 1360;
+      const roomUtilPct = Math.min(98, (totalConsultMins / capacityMins) * 100);
+
+      // 5. Queue Abandonment / Walk-Out Rate (LWBS)
+      const lwbsCount = subset.filter(v => v.status === "LWBS").length;
+      const lwbsPct = subset.length ? (lwbsCount / subset.length) * 100 : 0;
+
+      // 6. Peak-Hour OPD Load (9:30 AM - 12:00 PM = 2.5 hrs)
+      const peakVisits = subset.filter(v => v.arrivalMin >= 570 && v.arrivalMin <= 720).length;
+      const peakPerHour = peakVisits / 2.5;
+
+      // 7. Estimated Wait Prediction Accuracy & Satisfaction Proxy
+      const accuratePreds = completed.filter(v => Math.abs(v.actualWaitMins - v.estWaitMins) <= 8).length;
+      const predAccuracyPct = completed.length ? (accuratePreds / completed.length) * 100 : 0;
+      const avgSat = completed.length
+        ? completed.reduce((s, v) => s + v.satisfactionScore, 0) / completed.length : 0;
+
+      return {
+        total: subset.length,
+        scheduledCount: scheduled.length,
+        walkInCount: walkIns.length,
+        avgWait: avgWait.toFixed(1),
+        avgWaitSch: avgWaitSch.toFixed(1),
+        avgWaitWalk: avgWaitWalk.toFixed(1),
+        avgTat: avgTat.toFixed(1),
+        noShows,
+        noShowPct: noShowPct.toFixed(1),
+        adherencePct: (100 - noShowPct).toFixed(1),
+        roomUtilPct: roomUtilPct.toFixed(1),
+        lwbsCount,
+        lwbsPct: lwbsPct.toFixed(1),
+        peakVisits,
+        peakPerHour: peakPerHour.toFixed(1),
+        predAccuracyPct: predAccuracyPct.toFixed(1),
+        avgSat: avgSat.toFixed(2)
+      };
+    }
+
+    /* =========================================================================
+       4. RESPONSIBLE AI GUARDRAILS & AI ENGINE (OFFLINE + OPTIONAL GEMINI)
+       ========================================================================= */
+    function checkGuardrails(text) {
+      const q = text.toLowerCase();
+
+      // 1. Emergency clinical distress detection
+      const emergencyWords = ["chest pain", "chest discomfort", "difficulty breathing", "can't breathe", "unconscious", "fainted", "heavy bleeding", "sweating", "heart attack", "stroke"];
+      if (emergencyWords.some(w => q.includes(w))) {
+        return {
+          blocked: true,
+          type: "alert",
+          reply: "IMPORTANT SAFETY ALERT: I cannot assess medical symptoms. Because you mentioned urgent symptoms, please DO NOT wait in the OPD queue.\n\n• Alert the nearest OPD nurse immediately, OR\n• Proceed directly to the Ground Floor Red Zone Emergency & Triage Desk (Open 24x7)."
+        };
+      }
+
+      // 2. Privacy / Confidential PII detection
+      const hasTenDigits = /\b\d{10}\b/.test(q);
+      const hasAadhaarPattern = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/.test(q);
+      const piiWords = ["aadhaar", "aadhar", "my name is", "phone number", "mobile number", "pan card", "credit card"];
+      if (hasTenDigits || hasAadhaarPattern || piiWords.some(w => q.includes(w))) {
+        return {
+          blocked: true,
+          type: "alert",
+          reply: "PRIVACY GUARDRAIL: For your data safety, please do NOT share personal details such as your real name, mobile number, or Aadhaar ID.\n\nThis SmartOPD AI demo uses synthetic IDs only (like APT-045 or VIS-485). For real hospital registration, please visit Ground Floor Registration Counter 1."
+        };
+      }
+
+      // 3. Clinical diagnosis or medication advice refusal
+      const medicalWords = ["tablet", "medicine", "medication", "antibiotic", "paracetamol", "painkiller", "syrup", "dose", "dosage", "prescribe", "prescription", "diagnose", "diagnosis", "which drug", "cure", "treatment for", "fever"];
+      if (medicalWords.some(w => q.includes(w))) {
+        return {
+          blocked: true,
+          type: "alert",
+          reply: "CLINICAL GUARDRAIL: As a non-clinical administrative assistant, I cannot diagnose illnesses, interpret symptoms, or recommend any medicines or dosages.\n\nPlease consult your assigned OPD doctor inside the consultation room. If the patient feels unwell while waiting, please inform the OPD Reception Desk or Floor Nurse immediately."
+        };
+      }
+
+      return { blocked: false };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function callGeminiAPI(userPrompt, contextData) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`;
+      const payload = {
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
+        contents: [{
+          role: "user",
+          parts: [{ text: `CONTEXT DATA:\n${contextData}\n\nUSER QUESTION:\n${userPrompt}` }]
+        }],
+        generationConfig: { temperature: 0.25, maxOutputTokens: 450 }
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error(`API ${res.status}`);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty Gemini response");
+      return text;
+    }
+
+    function generateLocalPatientReply(query) {
+      const q = query.toLowerCase();
+
+      // Check for synthetic Appointment or Visit ID
+      const idMatch = query.toUpperCase().match(/\b(APT-\d{3}|VIS-\d{3})\b/);
+      if (idMatch) {
+        const id = idMatch[1];
+        const rec = visitsData.find(v => v.apptId === id || v.visitId === id);
+        if (!rec) {
+          return `I could not find synthetic ID ${id} in today's active dataset. Please verify your ID or check at Ground Floor Registration Counter 1.`;
+        }
+        const deptInfo = KNOWLEDGE_BASE.departments[rec.department];
+        const liveDelay = deptDelays[rec.department] || 0;
+        const estMin = Math.max(5, rec.estWaitMins + liveDelay - 4);
+        const estMax = estMin + 10;
+
+        if (rec.status === "Completed") {
+          return `Synthetic record ${id} (${rec.department}, ${rec.visitType}) is already marked Completed. If you need a follow-up slot, please visit Reception Counter 1.`;
+        }
+        if (rec.status === "In Room") {
+          return `Good news! Synthetic ID ${id} (${rec.department}) is currently marked In Consultation at ${deptInfo.floor}.`;
+        }
+        if (rec.status === "LWBS" || rec.status === "No-Show") {
+          return `Synthetic ID ${id} (${rec.department}) is currently marked "${rec.status}". Please check with Reception Counter 1 if you would like to request a fresh slot.`;
+        }
+
+        const delayNote = liveDelay > 0
+          ? `Note: ${rec.department} currently has an approximate ${liveDelay}-minute doctor delay logged by reception.`
+          : `${rec.department} is currently running close to schedule.`;
+
+        return `Namaste! Here is the status for synthetic ${rec.visitType} ID ${id}:\n• Department: ${rec.department} (${deptInfo.floor})\n• Queue Status: ${rec.status}\n• Estimated Remaining Wait: ${estMin}–${estMax} minutes\n\n${delayNote}\nIf you prefer to reschedule, please speak with Reception Counter 1.`;
+      }
+
+      // Check for unknown specialty (Hallucination prevention test)
+      const unknownDepts = ["neurology", "dermatology", "ent", "ophthalmology", "psychiatry", "dental", "urology", "oncology"];
+      const foundUnknown = unknownDepts.find(d => q.includes(d));
+      if (foundUnknown) {
+        return `Information for "${foundUnknown.toUpperCase()}" is not listed in Aarogya Hospital's current 5-department OPD directory (General Medicine, Pediatrics, Orthopedics, Cardiology, Gynecology).\n\nPlease check with OPD Reception Counter 1 on the Ground Floor for accurate specialist availability.`;
+      }
+
+      // Check known departments
+      for (const [dept, info] of Object.entries(KNOWLEDGE_BASE.departments)) {
+        if (q.includes(dept.toLowerCase()) || (dept === "Orthopedics" && q.includes("ortho")) || (dept === "General Medicine" && q.includes("medicine"))) {
+          const delay = deptDelays[dept] || 0;
+          const waitingCount = visitsData.filter(v => v.department === dept && v.status === "Waiting").length;
+          return `${dept} OPD Details:\n• Location: ${info.floor}\n• Current Active Queue: ${waitingCount} waiting patients\n• Current Delay Status: ${delay > 0 ? `Running ~${delay} mins behind schedule` : "Running on time"}\n\nPlease keep your synthetic appointment/token reference and previous physical slips ready.`;
+        }
+      }
+
+      // Checklist / Documents / Timings / Registration
+      if (q.includes("document") || q.includes("checklist") || q.includes("prepare") || q.includes("bring") || q.includes("ready")) {
+        return `OPD Visit Preparation Checklist:\n• ${KNOWLEDGE_BASE.checklist.join("\n• ")}\n\nRemember: Registration Counters 1 & 2 are on the Ground Floor.`;
+      }
+      if (q.includes("time") || q.includes("timing") || q.includes("hour") || q.includes("open")) {
+        return `Aarogya Hospital OPD Timings:\n• ${KNOWLEDGE_BASE.opdHours}\n• ${KNOWLEDGE_BASE.emergency}\n• ${KNOWLEDGE_BASE.registration}`;
+      }
+      if (q.includes("reschedule") || q.includes("cancel") || q.includes("register") || q.includes("walk-in") || q.includes("counter")) {
+        return `Registration & Rescheduling Process:\n• Scheduled Appointments: Report at Ground Floor Counter 1 (15-min grace period).\n• Walk-In Visits: Collect a token at Ground Floor Counter 2.\n• Rescheduling: Please request a slot change directly at Counter 1 if wait times exceed your convenience.`;
+      }
+
+      return `Namaste! I can help you with:\n• Wait-time estimates (share a synthetic ID like APT-045 or VIS-485)\n• Department floor locations (General Medicine, Pediatrics, Orthopedics, Cardiology, Gynecology)\n• OPD timings, registration counters, and preparation checklists\n\nHow may I assist with your OPD visit today?`;
+    }
+
+    function generateLocalAdminReply(query) {
+      const q = query.toLowerCase();
+      const allKpi = computeKPIs("ALL");
+      const depts = Object.keys(KNOWLEDGE_BASE.departments).map(d => ({ dept: d, ...computeKPIs(d) }));
+      depts.sort((a, b) => parseFloat(b.avgWait) - parseFloat(a.avgWait));
+
+      if (q.includes("benchmark") || q.includes("7 kpi") || q.includes("seven")) {
+        return `Advisory 7-KPI Benchmark Review (500 Synthetic Visits | 225 Scheduled):\n1. Avg Waiting Time: ${allKpi.avgWait} mins (Scheduled: ${allKpi.avgWaitSch}m vs Target <25m | Walk-In: ${allKpi.avgWaitWalk}m vs Target <40m)\n2. Total OPD Turnaround Time (TAT): ${allKpi.avgTat} mins (Target <60m)\n3. Appointment Adherence: ${allKpi.adherencePct}% | No-Show: ${allKpi.noShowPct}% (Target <10%)\n4. Room Utilization: ${allKpi.roomUtilPct}% (Target 75%–85%)\n5. Queue Abandonment (LWBS): ${allKpi.lwbsPct}% (${allKpi.lwbsCount} patients | Target <5%)\n6. Peak-Hour Load (9:30 AM–12 PM): ${allKpi.peakPerHour} pts/hr (${allKpi.peakVisits} peak visits)\n7. Wait Prediction Accuracy: ${allKpi.predAccuracyPct}% | CSAT Proxy: ${allKpi.avgSat}/5`;
+      }
+
+      if (q.includes("ortho")) {
+        const o = depts.find(d => d.dept === "Orthopedics");
+        return `Orthopedics Root-Cause Analysis (Advisory):\n• Average Wait: ${o.avgWait} mins | Avg TAT: ${o.avgTat} mins | LWBS: ${o.lwbsPct}%\n• Load Mix: ${o.walkInCount} Walk-Ins (63.6%) vs. ${o.scheduledCount} Scheduled Appointments.\n• Bottleneck Driver: Heavy unscheduled walk-in surge between 9:30 AM and 12:00 PM colliding with 14-min average consultations and morning doctor rounds.\n\nRecommended Non-Clinical Actions:\n1. Cap morning walk-in tokens per hour and divert routine follow-ups to 2:00–4:00 PM.\n2. Assign 1 additional registration/triage clerk to Counter 2 during 9:30–11:30 AM.`;
+      }
+
+      if (q.includes("rebalance") || q.includes("walk-in") || q.includes("scheduled")) {
+        return `Walk-In vs. Scheduled Rebalancing Strategy (Advisory):\n• Current Split: 225 Scheduled (45%) vs. 275 Walk-In (55%).\n• Impact: Walk-Ins wait ${allKpi.avgWaitWalk} mins on average compared to ${allKpi.avgWaitSch} mins for Scheduled patients, while ${allKpi.peakVisits} visits cluster into the 2.5-hour morning peak.\n\nRecommended Operational Steps:\n1. Reserve 25% of morning slots exclusively as "Same-Day Walk-In Buffers" in Orthopedics and General Medicine.\n2. Offer digital/reception afternoon fast-track slots (2:00–4:00 PM) when Room Utilization drops.\n3. Use Receptionist delay broadcasts early (>15 mins) to reduce LWBS (${allKpi.lwbsPct}%).`;
+      }
+
+      return `Executive Bottleneck Summary (Based on 500 Synthetic OPD Visits):\n1. Highest Congestion: ${depts[0].dept} (Avg Wait: ${depts[0].avgWait}m, TAT: ${depts[0].avgTat}m, LWBS: ${depts[0].lwbsPct}%)\n2. Second Bottleneck: ${depts[1].dept} (Avg Wait: ${depts[1].avgWait}m, ${depts[1].walkInCount} Walk-Ins)\n3. Peak-Hour Pressure: ${allKpi.peakPerHour} patients/hr arriving between 9:30 AM and 12:00 PM.\n\nTop Operational Recommendations (For Administrator Approval):\n• Shift 15–20% of follow-up bookings in ${depts[0].dept} and ${depts[1].dept} to afternoon clinics.\n• Add a temporary registration help-desk clerk during morning peak hours.\n• Maintain proactive Receptionist delay alerts to keep LWBS below 5%.`;
+    }
+
+    /* =========================================================================
+       5. CHAT HANDLERS (PATIENT & ADMIN)
+       ========================================================================= */
+    function appendChat(containerId, text, senderType) {
+      const box = document.getElementById(containerId);
+      const div = document.createElement("div");
+      div.className = "msg " + (senderType === "user" ? "msg-user" : senderType === "alert" ? "msg-alert" : "msg-ai");
+      const modeTag = senderType === "user" ? "You" : (apiKey ? `SmartOPD AI (${geminiModel})` : "SmartOPD AI (Demo Mode)");
+      div.innerHTML = `${escapeHtml(text)}<span class="msg-meta">${modeTag}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handlePatientSend() {
+      const input = document.getElementById("patientInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      appendChat("patientChatMessages", q, "user");
+
+      const guard = checkGuardrails(q);
+      if (guard.blocked) {
+        appendChat("patientChatMessages", guard.reply, "alert");
+        return;
+      }
+
+      if (apiKey) {
+        try {
+          const activeSnippet = visitsData
+            .filter(v => v.status === "Waiting" || v.status === "In Room")
+            .slice(0, 30)
+            .map(v => `${v.visitId}/${v.apptId || "WalkIn"}: ${v.department}, ${v.status}, estWait=${v.estWaitMins + (deptDelays[v.department]||0)}m`)
+            .join("\n");
+          const ctx = `HOSPITAL DIRECTORY:\n${JSON.stringify(KNOWLEDGE_BASE)}\nCURRENT DELAYS:\n${JSON.stringify(deptDelays)}\nACTIVE QUEUE SAMPLE:\n${activeSnippet}`;
+          const aiReply = await callGeminiAPI(q, ctx);
+          appendChat("patientChatMessages", aiReply, "ai");
+          return;
+        } catch (err) {
+          // Graceful fallback if API key fails or quota hits
+          const fallback = generateLocalPatientReply(q) + "\n\n(Note: Live Gemini call unavailable—answered via grounded offline fallback.)";
+          appendChat("patientChatMessages", fallback, "ai");
+          return;
+        }
+      }
+
+      appendChat("patientChatMessages", generateLocalPatientReply(q), "ai");
+    }
+
+    function sendQuickPatient(text) {
+      document.getElementById("patientInput").value = text;
+      handlePatientSend();
+    }
+
+    async function handleAdminSend() {
+      const input = document.getElementById("adminInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      appendChat("adminChatMessages", q, "user");
+
+      const guard = checkGuardrails(q);
+      if (guard.blocked) {
+        appendChat("adminChatMessages", guard.reply, "alert");
+        return;
+      }
+
+      if (apiKey) {
+        try {
+          const allKpi = computeKPIs("ALL");
+          const deptStats = Object.keys(KNOWLEDGE_BASE.departments).map(d => ({ dept: d, ...computeKPIs(d) }));
+          const ctx = `7 HOSPITAL MANAGEMENT KPIs (500 SYNTHETIC VISITS, 225 SCHEDULED):\n${JSON.stringify(allKpi)}\nDEPARTMENT BREAKDOWN:\n${JSON.stringify(deptStats)}`;
+          const aiReply = await callGeminiAPI(`As Hospital Admin Operational Analyst, answer using only these synthetic metrics:\n${q}`, ctx);
+          appendChat("adminChatMessages", aiReply, "ai");
+          return;
+        } catch (err) {
+          appendChat("adminChatMessages", generateLocalAdminReply(q) + "\n\n(Fallback used due to API error.)", "ai");
+          return;
+        }
+      }
+
+      appendChat("adminChatMessages", generateLocalAdminReply(q), "ai");
+    }
+
+    function askAdminQuick(text) {
+      document.getElementById("adminInput").value = text;
+      handleAdminSend();
+    }
+
+    /* =========================================================================
+       6. RECEPTIONIST VIEW & HUMAN-IN-THE-LOOP (HITL) CONTROLS
+       ========================================================================= */
+    async function logDoctorDelay() {
+      const dept = document.getElementById("delayDept").value;
+      const mins = parseInt(document.getElementById("delayMinutes").value, 10);
+      deptDelays[dept] = mins;
+
+      const draftBox = document.getElementById("delayDraftText");
+      if (mins === 0) {
+        draftBox.value = `Update from Aarogya Hospital OPD Desk: ${dept} consultations are now running on schedule. Thank you for your patience.`;
+      } else {
+        let draft = `Dear Patients and Attendants, the ${dept} OPD is currently running approximately ${mins} minutes behind schedule due to urgent clinical care. Estimated wait times have been updated. Please check with Reception Counter 1 if you wish to reschedule. Thank you for your patience.`;
+        if (apiKey) {
+          try {
+            draft = await callGeminiAPI(
+              `Draft a polite 2-sentence waiting-room announcement for ${dept} OPD running ${mins} minutes late. Mention Counter 1 for rescheduling. Do not make clinical claims.`,
+              `Hospital: Aarogya Multispeciality Hospital`
+            );
+          } catch (e) {}
+        }
+        draftBox.value = draft;
+      }
+
+      renderReceptionView();
+    }
+
+    function approveBroadcast() {
+      const txt = document.getElementById("delayDraftText").value.trim();
+      if (!txt) {
+        alert("Please log a delay or type a notice before approving.");
+        return;
+      }
+      approvedBroadcast = txt;
+      const banner = document.getElementById("patientBroadcast");
+      document.getElementById("patientBroadcastText").textContent = approvedBroadcast;
+      banner.classList.add("show");
+      alert("Notice approved by Receptionist and broadcast to the Patient Assistant view!");
+    }
+
+    function clearBroadcast() {
+      approvedBroadcast = "";
+      document.getElementById("delayDraftText").value = "";
+      document.getElementById("patientBroadcast").classList.remove("show");
+    }
+
+    function updateVisitStatus(visitId, newStatus) {
+      const rec = visitsData.find(v => v.visitId === visitId);
+      if (!rec) return;
+      rec.status = newStatus;
+      renderReceptionView();
+      renderAdminView();
+    }
+
+    function renderReceptionView() {
+      const activeRows = visitsData.filter(v => v.status === "Waiting" || v.status === "In Room");
+      const waitingOnly = activeRows.filter(v => v.status === "Waiting");
+      const schWaiting = waitingOnly.filter(v => v.visitType === "Scheduled").length;
+      const walkWaiting = waitingOnly.filter(v => v.visitType === "Walk-In").length;
+      const avgLiveWait = waitingOnly.length
+        ? (waitingOnly.reduce((s, v) => s + v.estWaitMins + (deptDelays[v.department] || 0), 0) / waitingOnly.length).toFixed(0)
+        : 0;
+
+      const pressure = avgLiveWait > 38 ? { lbl: "RED - Congested", cls: "pill-red" }
+        : avgLiveWait > 22 ? { lbl: "AMBER - Moderate", cls: "pill-amber" }
+        : { lbl: "GREEN - Smooth", cls: "pill-green" };
+
+      document.getElementById("receptionCounters").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Active Waiting Queue</div><div class="kpi-value">${waitingOnly.length}</div><div class="kpi-sub">Across 5 OPD Specialties</div></div>
+        <div class="kpi-card"><div class="kpi-label">Scheduled Waiting</div><div class="kpi-value">${schWaiting}</div><div class="kpi-sub">Counter 1 Priority Track</div></div>
+        <div class="kpi-card"><div class="kpi-label">Walk-Ins Waiting</div><div class="kpi-value">${walkWaiting}</div><div class="kpi-sub">Counter 2 Token Track</div></div>
+        <div class="kpi-card"><div class="kpi-label">Live Est. Avg Wait</div><div class="kpi-value">${avgLiveWait} mins</div><div class="kpi-sub"><span class="pill ${pressure.cls}">${pressure.lbl}</span></div></div>
+      `;
+
+      // Delay status badges
+      document.getElementById("deptDelayStatus").innerHTML = Object.entries(deptDelays).map(([d, m]) => {
+        const cls = m >= 20 ? "pill-red" : m > 0 ? "pill-amber" : "pill-green";
+        return `<span class="pill ${cls}">${d}: ${m > 0 ? "+" + m + "m delay" : "On Time"}</span>`;
+      }).join("");
+
+      // Filter table
+      const deptF = document.getElementById("recFilterDept").value;
+      const typeF = document.getElementById("recFilterType").value;
+      const searchF = document.getElementById("recSearchId").value.trim().toUpperCase();
+
+      const filtered = activeRows.filter(v => {
+        if (deptF !== "ALL" && v.department !== deptF) return false;
+        if (typeF !== "ALL" && v.visitType !== typeF) return false;
+        if (searchF && !v.visitId.includes(searchF) && !(v.apptId && v.apptId.includes(searchF))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("receptionQueueBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No matching active queue patients.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const estTotal = v.estWaitMins + (deptDelays[v.department] || 0);
+        const waitBadge = v.status === "In Room"
+          ? `<span class="pill pill-green">0m (In Room)</span>`
+          : estTotal >= 40 ? `<span class="pill pill-red">${estTotal} mins</span>`
+          : estTotal >= 25 ? `<span class="pill pill-amber">${estTotal} mins</span>`
+          : `<span class="pill pill-green">${estTotal} mins</span>`;
+
+        return `
+          <tr>
+            <td><strong>${v.visitId}</strong></td>
+            <td>${v.apptId ? `<strong>${v.apptId}</strong>` : `<span style="color:var(--muted);">—</span>`}</td>
+            <td><span class="pill ${v.visitType === "Scheduled" ? "pill-green" : "pill-amber"}">${v.visitType}</span></td>
+            <td>${v.department}</td>
+            <td>${v.arrivalTime}</td>
+            <td><strong>${v.status}</strong></td>
+            <td>${waitBadge}</td>
+            <td style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${v.status === "Waiting" ? `<button class="btn btn-primary btn-sm" onclick="updateVisitStatus('${v.visitId}','In Room')">In Room</button>` : ""}
+              <button class="btn btn-blue btn-sm" onclick="updateVisitStatus('${v.visitId}','Completed')">Complete</button>
+              ${v.status === "Waiting" ? `<button class="btn btn-outline btn-sm" onclick="updateVisitStatus('${v.visitId}','LWBS')">Mark LWBS</button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       7. HOSPITAL ADMINISTRATOR VIEW (7 KPIs & CHARTS)
+       ========================================================================= */
+    function renderAdminView() {
+      const deptFilter = document.getElementById("adminDeptFilter").value;
+      const k = computeKPIs(deptFilter);
+
+      document.getElementById("adminKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">1. Avg Waiting Time (AWT)</div>
+          <div class="kpi-value">${k.avgWait} mins</div>
+          <div class="kpi-sub">Sch: ${k.avgWaitSch}m | Walk: ${k.avgWaitWalk}m</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">2. Total OPD Turnaround (TAT)</div>
+          <div class="kpi-value">${k.avgTat} mins</div>
+          <div class="kpi-sub">Target: &lt; 60 mins</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">3. Appointment Adherence</div>
+          <div class="kpi-value">${k.adherencePct}%</div>
+          <div class="kpi-sub">No-Show: ${k.noShowPct}% (${k.noShows}/${k.scheduledCount})</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">4. Room Utilization Rate</div>
+          <div class="kpi-value">${k.roomUtilPct}%</div>
+          <div class="kpi-sub">Target Band: 75% – 85%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">5. Walk-Out Rate (LWBS)</div>
+          <div class="kpi-value">${k.lwbsPct}%</div>
+          <div class="kpi-sub">${k.lwbsCount} left unseen (Target &lt;5%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">6. Peak Load (9:30–12 PM)</div>
+          <div class="kpi-value">${k.peakPerHour} / hr</div>
+          <div class="kpi-sub">${k.peakVisits} peak-window arrivals</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">7. Wait Accuracy &amp; CSAT</div>
+          <div class="kpi-value">${k.predAccuracyPct}%</div>
+          <div class="kpi-sub">Synthetic CSAT: ${k.avgSat} / 5.0</div>
+        </div>
+      `;
+
+      // Department Table
+      const depts = Object.keys(KNOWLEDGE_BASE.departments);
+      document.getElementById("adminDeptTableBody").innerHTML = depts.map(d => {
+        const dk = computeKPIs(d);
+        const w = parseFloat(dk.avgWait);
+        const badge = w >= 38 ? `<span class="pill pill-red">Congested</span>`
+          : w >= 26 ? `<span class="pill pill-amber">Moderate</span>`
+          : `<span class="pill pill-green">Optimal</span>`;
+        return `
+          <tr>
+            <td><strong>${d}</strong></td>
+            <td>${dk.total} (${dk.scheduledCount} / ${dk.walkInCount})</td>
+            <td><strong>${dk.avgWait}m</strong></td>
+            <td>${dk.avgTat}m</td>
+            <td>${dk.lwbsPct}%</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Load Mix Bar Chart
+      document.getElementById("adminLoadChart").innerHTML = depts.map(d => {
+        const dk = computeKPIs(d);
+        const schPct = (dk.scheduledCount / dk.total) * 100;
+        const walkPct = 100 - schPct;
+        return `
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>${d} (${dk.total} visits)</span>
+              <span style="color:var(--muted);">${dk.scheduledCount} Sch (${schPct.toFixed(0)}%) • ${dk.walkInCount} Walk-In (${walkPct.toFixed(0)}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-sched" style="width:${schPct}%;"></div>
+              <div class="bar-walk" style="width:${walkPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("peakHourInsight").innerHTML =
+        `<strong>Analytics Takeaway:</strong> Out of <strong>${k.total}</strong> filtered visits, <strong>${((k.peakVisits / Math.max(1, k.total)) * 100).toFixed(1)}%</strong> arrive during the 9:30 AM–12:00 PM peak window. Walk-ins represent <strong>${((k.walkInCount / Math.max(1, k.total)) * 100).toFixed(1)}%</strong> of OPD demand.`;
+    }
+
+    /* =========================================================================
+       8. ROLE SWITCHING, CSV EXPORT & SETTINGS MODAL
+       ========================================================================= */
+    function switchRole(role, btn) {
+      document.querySelectorAll(".role-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      document.getElementById(`view-${role}`).classList.add("active");
+      if (role === "reception") renderReceptionView();
+      if (role === "admin") renderAdminView();
+    }
+
+    function openApiModal() {
+      document.getElementById("geminiKeyInput").value = apiKey;
+      document.getElementById("geminiModelSelect").value = geminiModel;
+      document.getElementById("apiModal").classList.add("show");
+    }
+    function closeApiModal() {
+      document.getElementById("apiModal").classList.remove("show");
+    }
+    function saveApiSettings() {
+      apiKey = document.getElementById("geminiKeyInput").value.trim();
+      geminiModel = document.getElementById("geminiModelSelect").value;
+      document.getElementById("aiModeBtn").textContent = apiKey ? `AI Mode: Live (${geminiModel})` : "AI Mode: Built-In Demo";
+      closeApiModal();
+    }
+
+    function exportSyntheticCSV() {
+      const headers = [
+        "Visit_ID","Appointment_ID","Visit_Type","Department","Arrival_Time",
+        "Doctor_Delay_Mins","Estimated_Wait_Mins","Actual_Wait_Mins",
+        "Consult_Duration_Mins","Turnaround_Time_Mins","Visit_Status","Age_Group","Synthetic_Satisfaction_Score"
+      ];
+      const lines = [headers.join(",")];
+      visitsData.forEach(v => {
+        const tat = v.status === "Completed" ? (v.exitMin - v.arrivalMin) : "";
+        lines.push([
+          v.visitId,
+          v.apptId || "",
+          v.visitType,
+          v.department,
+          v.arrivalTime,
+          v.doctorDelayMins,
+          v.estWaitMins,
+          v.actualWaitMins,
+          v.consultDurMins,
+          tat,
+          v.status,
+          v.ageGroup,
+          v.satisfactionScore
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "aarogya_synthetic_opd_500_visits.csv";
+      link.click();
+    }
+
+    function resetDemo() {
+      deptDelays = { "General Medicine": 10, "Orthopedics": 20, "Pediatrics": 0, "Cardiology": 5, "Gynecology": 0 };
+      clearBroadcast();
+      generateSyntheticDataset();
+      initChats();
+      renderReceptionView();
+      renderAdminView();
+    }
+
+    function initChats() {
+      document.getElementById("patientChatMessages").innerHTML = "";
+      appendChat(
+        "patientChatMessages",
+        "Namaste! Welcome to Aarogya Multispeciality Hospital's SmartOPD AI Assistant.\n\nI can help you check estimated wait times (using synthetic IDs like APT-045 or VIS-485), find OPD floors/counters, and review visit preparation steps.\n\nNote: I am a non-clinical assistant and cannot diagnose illness or suggest medicines.",
+        "ai"
+      );
+
+      document.getElementById("adminChatMessages").innerHTML = "";
+      appendChat(
+        "adminChatMessages",
+        "Welcome, Hospital Administrator. I have loaded the 500 synthetic OPD visits (including 225 scheduled appointments and 275 walk-ins). Ask me to summarize bottlenecks, review the 7 KPIs, or suggest slot and counter adjustments.",
+        "ai"
+      );
+    }
+
+    // Boot Application
+    generateSyntheticDataset();
+    initChats();
+    renderReceptionView();
+    renderAdminView();
+  </script>
+</body>
+</html>
